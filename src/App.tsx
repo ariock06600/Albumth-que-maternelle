@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { AppView, BookId } from './types';
 import { BOOKS } from './data/books';
 import { LibraryLanding } from './components/LibraryLanding';
@@ -10,6 +11,26 @@ export default function App() {
   const [view, setView] = useState<AppView>('library');
   const [selectedBookId, setSelectedBookId] = useState<BookId>('train-rouge');
   const [pageIndex, setPageIndex] = useState(0);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('dark');
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [isDark]);
 
   const activeBook = BOOKS.find((b) => b.id === selectedBookId) ?? BOOKS[0];
 
@@ -81,8 +102,23 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Single Primary Contextual Action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Theme Toggle + Single Primary Contextual Action */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Activer le thème clair' : 'Activer le thème sombre'}
+              aria-pressed={isDark}
+              title={isDark ? 'Thème clair' : 'Thème sombre'}
+              className="w-11 h-11 rounded-xl border border-[#DECBA8] bg-[#F5EFE3] text-[#2B2520] hover:bg-[#EDE3D2] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5 text-[#FCD34D]" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </button>
+
             {view === 'games' ? (
               <button
                 type="button"
